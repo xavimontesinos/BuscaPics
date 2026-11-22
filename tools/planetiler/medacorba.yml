@@ -1,0 +1,143 @@
+schema_name: BuscaPics Medacorba OSM PoC
+schema_description: OSM vector layers for a local mountain-mapping proof of concept.
+attribution: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · ODbL'
+version: 1
+is_overlay: false
+sources:
+  osm:
+    type: osm
+    local_path: data/osm-poc/input/andorra-latest.osm.pbf
+args:
+  minzoom: 9
+  maxzoom: 16
+  render_maxzoom: 16
+layers:
+  - id: paths
+    features:
+      - source: osm
+        geometry: line
+        min_zoom: 9
+        include_when:
+          highway: [path, footway, track, steps, bridleway, via_ferrata, service, unclassified, tertiary, secondary, primary, residential, living_street]
+        attributes:
+          - { key: highway, tag_value: highway }
+          - { key: name, tag_value: name }
+          - { key: surface, tag_value: surface }
+          - { key: tracktype, tag_value: tracktype }
+          - { key: smoothness, tag_value: smoothness }
+          - { key: sac_scale, tag_value: sac_scale }
+          - { key: trail_visibility, tag_value: trail_visibility }
+          - { key: access, tag_value: access }
+          - { key: foot, tag_value: foot }
+          - { key: bicycle, tag_value: bicycle }
+          - { key: via_ferrata_scale, tag_value: via_ferrata_scale }
+  - id: peaks
+    features:
+      - source: osm
+        geometry: point
+        min_zoom: 9
+        include_when:
+          natural: peak
+        attributes:
+          - { key: name, tag_value: name }
+          - { key: name:ca, tag_value: 'name:ca' }
+          - { key: name:es, tag_value: 'name:es' }
+          - { key: name:fr, tag_value: 'name:fr' }
+          - { key: name:oc, tag_value: 'name:oc' }
+          - { key: name:en, tag_value: 'name:en' }
+          - { key: alt_name, tag_value: alt_name }
+          - { key: official_name, tag_value: official_name }
+          - { key: ele, tag_value: ele, type: double }
+  - id: water_lines
+    features:
+      - source: osm
+        geometry: line
+        min_zoom: 9
+        include_when:
+          waterway: [river, stream, canal, ditch, drain, tidal_channel, fairway, wadi]
+        attributes:
+          - { key: name, tag_value: name }
+          - { key: natural, tag_value: natural }
+          - { key: water, tag_value: water }
+          - { key: waterway, tag_value: waterway }
+          - { key: landuse, tag_value: landuse }
+          - { key: name:ca, tag_value: 'name:ca' }
+          - { key: name:es, tag_value: 'name:es' }
+          - { key: name:fr, tag_value: 'name:fr' }
+          - { key: name:oc, tag_value: 'name:oc' }
+          - { key: name:en, tag_value: 'name:en' }
+  - id: water_areas
+    features:
+      - source: osm
+        geometry: polygon
+        min_zoom: 9
+        include_when: '${ feature.tags.natural in ["water", "wetland"] || feature.tags.water in ["lake", "pond", "reservoir"] || feature.tags.landuse == "reservoir" || feature.tags.waterway == "riverbank" }'
+        attributes:
+          - { key: name, tag_value: name }
+          - { key: natural, tag_value: natural }
+          - { key: water, tag_value: water }
+          - { key: waterway, tag_value: waterway }
+          - { key: landuse, tag_value: landuse }
+          - { key: name:ca, tag_value: 'name:ca' }
+          - { key: name:es, tag_value: 'name:es' }
+          - { key: name:fr, tag_value: 'name:fr' }
+          - { key: name:oc, tag_value: 'name:oc' }
+          - { key: name:en, tag_value: 'name:en' }
+  - id: geonames
+    features:
+      - source: osm
+        geometry: centroid
+        min_zoom: 9
+        include_when: '${ feature.tags.name != null && (feature.tags.place != null || feature.tags.boundary == "administrative" || (feature.tags.natural != null && feature.tags.natural != "peak" && feature.tags.natural != "water" && feature.tags.natural != "wetland") || feature.tags.leisure == "nature_reserve" || feature.tags.landuse in ["forest", "wood"]) }'
+        attributes:
+          - { key: name, tag_value: name }
+          - { key: name:ca, tag_value: 'name:ca' }
+          - { key: name:es, tag_value: 'name:es' }
+          - { key: name:fr, tag_value: 'name:fr' }
+          - { key: name:oc, tag_value: 'name:oc' }
+          - { key: name:en, tag_value: 'name:en' }
+          - { key: alt_name, tag_value: alt_name }
+          - { key: official_name, tag_value: official_name }
+          - { key: short_name, tag_value: short_name }
+          - { key: int_name, tag_value: int_name }
+          - { key: place, tag_value: place }
+          - { key: natural, tag_value: natural }
+          - { key: boundary, tag_value: boundary }
+          - { key: admin_level, tag_value: admin_level }
+          - { key: leisure, tag_value: leisure }
+          - { key: landuse, tag_value: landuse }
+          - { key: ele, tag_value: ele }
+          - { key: population, tag_value: population }
+  - id: shelters
+    features:
+      - source: osm
+        geometry: centroid
+        min_zoom: 9
+        include_when: '${ feature.tags.tourism in ["alpine_hut", "wilderness_hut"] || feature.tags.amenity == "shelter" || feature.tags.tourism in ["chalet", "guest_house", "hotel", "hostel"] }'
+        attributes:
+          - { key: name, tag_value: name }
+          - { key: tourism, tag_value: tourism }
+          - { key: amenity, tag_value: amenity }
+          - { key: shelter_type, tag_value: shelter_type }
+          - { key: name:ca, tag_value: 'name:ca' }
+          - { key: name:es, tag_value: 'name:es' }
+          - { key: name:fr, tag_value: 'name:fr' }
+          - { key: name:oc, tag_value: 'name:oc' }
+          - { key: name:en, tag_value: 'name:en' }
+  - id: access
+    features:
+      - source: osm
+        geometry: centroid
+        min_zoom: 9
+        include_when: '${ feature.tags.amenity == "parking" || (feature.tags.highway in ["trailhead", "services"] && feature.tags.highway != "bus_stop" && feature.tags.amenity != "bus_station") }'
+        attributes:
+          - { key: name, tag_value: name }
+          - { key: amenity, tag_value: amenity }
+          - { key: highway, tag_value: highway }
+          - { key: name:ca, tag_value: 'name:ca' }
+          - { key: name:es, tag_value: 'name:es' }
+          - { key: name:fr, tag_value: 'name:fr' }
+          - { key: name:oc, tag_value: 'name:oc' }
+          - { key: name:en, tag_value: 'name:en' }
+  - id: contours
+    features: []

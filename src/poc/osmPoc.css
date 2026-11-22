@@ -1,0 +1,15 @@
+.osm-poc { display: grid; grid-template-columns: minmax(260px, 320px) 1fr; height: 100dvh; width: 100%; color: #20282b; background: #e8e5dc; font: 14px/1.45 system-ui, sans-serif; }
+.osm-poc-panel { z-index: 1; overflow: auto; padding: 20px; background: #faf9f5; box-shadow: 2px 0 10px #0002; }
+.osm-poc-panel h1 { margin: 18px 0 8px; font-size: 21px; }
+.osm-poc-back { color: #315d70; }
+.osm-poc-status { min-height: 42px; overflow-wrap: anywhere; }
+.osm-poc-file { display: block; margin: 16px 0; padding: 10px 12px; border: 1px solid #879397; border-radius: 6px; cursor: pointer; }
+.osm-poc-file input { display: block; width: 100%; margin-top: 8px; }
+.osm-poc-language { display: grid; gap: 6px; margin: 14px 0; }
+.osm-poc-language select { min-height: 36px; border: 1px solid #879397; border-radius: 5px; background: white; padding: 4px 8px; }
+.osm-poc-panel fieldset { display: grid; gap: 10px; padding: 12px; border: 1px solid #c2c6c3; border-radius: 6px; }
+.osm-poc-toggle { display: flex; align-items: flex-start; gap: 8px; }
+.osm-poc-toggle input { margin-top: 3px; }
+.osm-poc-license { margin-top: 20px; font-size: 12px; color: #455256; }
+.osm-poc-map { min-width: 0; min-height: 0; background: #e8e5dc; }
+@media (max-width: 700px) { .osm-poc { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } .osm-poc-panel { max-height: 42dvh; padding: 12px 16px; } .osm-poc-panel h1 { margin-top: 8px; } }

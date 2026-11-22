@@ -374,6 +374,100 @@ acceso a Internet.
 
 ## 9. Decisiones técnicas pendientes
 
+### PoC aislada de cartografía OSM y PMTiles
+
+La ruta `/osm-poc` es una vista de prueba separada. No sustituye el mapa
+principal. Permite seleccionar manualmente un PMTiles local, activar las
+capas lógicas de forma independiente y escoger el idioma preferido de los
+nombres. El fondo es neutro y local; no se cargan sprites, glyphs, mapas
+base, MDT ni otros recursos desde Internet. MapLibre genera los glifos de
+texto localmente en esta vista.
+
+La caja de salida es **oeste 1.4176, sur 42.5293, este 1.5399, norte
+42.6193**. Planetiler genera zooms **9–16**. Se usa el PBF público de
+Andorra de Geofabrik descargado el 8 de noviembre de 2026. El encabezado
+PMTiles y la selección de teselas se limitan a la caja indicada; al usar un
+PBF de Andorra completo, las teselas que cruzan el borde pueden contener
+elementos cercanos fuera de ella, sobre todo en zoom 9. El PBF y el PMTiles
+no se guardan en Git. En Windows, prepara las carpetas, descarga el PBF y
+Planetiler oficial con runtime incluido, y extrae el ZIP:
+
+```powershell
+New-Item -ItemType Directory -Force data/osm-poc/runtime, data/osm-poc/input, data/osm-poc/output | Out-Null
+curl.exe -fL https://download.geofabrik.de/europe/andorra-latest.osm.pbf -o data/osm-poc/input/andorra-latest.osm.pbf
+curl.exe -fL https://github.com/onthegomap/planetiler/releases/download/latest-main/planetiler_snapshot_windows_amd64.zip -o data/osm-poc/runtime/planetiler.zip
+Expand-Archive data/osm-poc/runtime/planetiler.zip -DestinationPath data/osm-poc/runtime -Force
+powershell -ExecutionPolicy Bypass -File tools/planetiler/generate-medacorba.ps1
+```
+
+No hace falta instalar Java o Maven globalmente. La definición YAML está en
+`tools/planetiler/medacorba.yml`.
+
+Estado de cobertura observado para esta PoC:
+
+- **Caminos, pistas y senderos:** elementos OSM confirmados y capa emitida.
+  Ejemplo: [Camí al Comapedrosa](https://www.openstreetmap.org/node/52206691).
+- **Cimas y cotas:** elementos confirmados, incluidos Pic de Médécourbe y
+  Pic occidental Medacorba; capa emitida.
+  [Pic de Médécourbe](https://www.openstreetmap.org/node/45160958).
+- **Ríos, lagos y embalses:** elementos confirmados, incluidos Estanys
+  Forcats y cursos de agua; capa emitida.
+  [Bassa de les Granotes](https://www.openstreetmap.org/way/371478740).
+- **Nombres geográficos y localidades:** localidades y topónimos naturales
+  confirmados; capa emitida.
+  [Pla de l’Estany](https://www.openstreetmap.org/node/3750453587).
+  La cobertura completa de límites administrativos,
+  bosques y todas las variantes de nombre queda pendiente de auditar.
+- **Refugios y alojamientos:** refugios confirmados; capa emitida.
+  Ejemplo: [Refugi de Comapedrosa](https://www.openstreetmap.org/way/371478743).
+- **Aparcamientos y accesos:** aparcamiento y acceso a senderos confirmados;
+  capa emitida.
+  [Aparcamiento OSM](https://www.openstreetmap.org/node/2966839661).
+  La cobertura completa de aparcamientos de montaña queda
+  pendiente de comprobar.
+- **Curvas de nivel:** capa lógica reservada; intencionalmente vacía en esta
+  fase, sin fuente ni datos de curvas incorporados.
+
+La evidencia previa es parcial, no un conteo exhaustivo de Overpass. No se
+declara cobertura completa de ninguna categoría ni se atribuyen conteos por
+capa. El archivo producido incluye siete capas vectoriales con elementos:
+`paths`, `peaks`, `water_lines`, `water_areas`, `geonames`, `shelters` y
+`access`; `contours` se
+conserva como control lógico vacío y no aparece en el directorio del PMTiles.
+Los nombres retienen `name`, las etiquetas `name:ca`, `name:es`, `name:fr`,
+`name:oc` y `name:en` cuando existen, y variantes como `alt_name`,
+`official_name`, `short_name` e `int_name` cuando el esquema las solicita.
+La vista permite elegir catalán, español, francés, occitano, inglés o una
+prioridad automática.
+
+Los datos OSM están sujetos a ODbL; la vista muestra atribución visible a
+OpenStreetMap y el PMTiles incluye atribución en sus metadatos. El zoom 9–16
+se generó correctamente. La caja hace que los niveles bajos cubran una zona
+más amplia por tesela y los niveles altos tengan más detalle; la densidad y
+la cobertura de etiquetas dependen de la edición OSM y de los filtros del
+esquema. Esta PoC valida lectura local de teselas, no cartografía topográfica
+completa, curvas de nivel, ni funcionamiento offline de toda BuscaPics.
+
+Para ejecutarla en desarrollo, inicia `npm run dev` y abre `/osm-poc` o
+`/?view=osm-poc` en la misma dirección local; la segunda forma funciona
+también bajo un prefijo estático como GitHub Pages. Selecciona
+`medacorba.pmtiles` desde el control de
+archivo. `pmtiles` 4.x registra `addProtocol` una vez y usa `FileSource` para
+leer bytes del archivo seleccionado. El estilo no declara URL de glyphs,
+sprites o fuentes remotas. La prueba offline solo cubre esta vista PoC y el
+archivo seleccionado; no incluye los otros servicios de la aplicación.
+
+### Datos y licencias de la PoC
+
+OpenStreetMap, © sus colaboradores, ODbL 1.0. El extracto utilizado procede
+de [Geofabrik Andorra](https://download.geofabrik.de/europe/andorra.html).
+La caja de salida y las capas se generan localmente con Planetiler y se
+excluyen del repositorio junto con el lanzador y los datos intermedios.
+
+Estas decisiones siguen pendientes para el producto: fuente definitiva de
+curvas de nivel, actualización/persistencia de regiones, y verificación de
+cobertura OSM más amplia que este extracto.
+
 Estas decisiones no deben darse por cerradas solo con este documento:
 
 -   Fuente, resolución, formato y licencia de la cartografía topográfica
